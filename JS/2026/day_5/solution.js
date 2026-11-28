@@ -20,7 +20,6 @@ for (let i = 0; i < dataArr.length; i++){
     }
 }
 
-console.log(ranges);
 
 for(let numIdx = 0; numIdx < numbers.length; numIdx++){
     for (const range of ranges){
@@ -35,26 +34,44 @@ console.log(totalFresh);
 
 function getRange(str){
     let range = str.split("-");
-        let max = 0;
-        let min = 0;
-        if(range[0] < range[1]){
-            max = range[1];
-            min = range[0];
+        let max = BigInt(0);
+        let min = BigInt(0);
+        if(BigInt(range[0]) < BigInt(range[1])){
+            max = BigInt(range[1]);
+            min = BigInt(range[0]);
         }else {
-            max = range[0];
-            min = range[1];
+            max = BigInt(range[0]);
+            min = BigInt(range[1]);
         }
         return {max: max, min: min}
 }
 
 //Part 2
-let total_fresh_numbers = 0;
-let max_fresh = ranges[0].max;
-let min_fresh = ranges[0].min;
+let revised_ranges = ranges;
+revised_ranges.sort((a, b) => {
+    if (a.min < b.min) return -1;
+    if (a.min > b.min) return 1;
+    return 0;
+});
+for(let i = 0; i < revised_ranges.length-1; i++) {
+    for(let j = i + 1; j < revised_ranges.length; j++){
+        if (revised_ranges[i].max >= revised_ranges[j].min) {
+            if(revised_ranges[i].max < revised_ranges[j].max){
+                revised_ranges[i].max = revised_ranges[j].max;
+                revised_ranges.splice(j,1);
+                j--;
+            }else if(revised_ranges[i].min <= revised_ranges[j].min && revised_ranges[i].max >= revised_ranges[j].max){
+                revised_ranges.splice(j,1);
+                j--;
+            }
+        }
+    }
+};
 
-for(const range of ranges){
-    if(max_fresh < range.max) max_fresh = range.max;
-    if(min_fresh > range.min) min_fresh = range.min;
-}
+let sum = BigInt(0);
 
-console.log(max_fresh-min_fresh);
+revised_ranges.forEach((range) => {
+    sum += BigInt(BigInt(range.max) - BigInt(range.min) + BigInt(1));
+})
+
+console.log(sum);
